@@ -1,0 +1,17 @@
+{
+  "samples": 50,
+  "fields": [
+    "order_id",
+    "customer_id",
+    "status",
+    "amount_vnd",
+    "currency",
+    "event_at"
+  ],
+  "issues": [
+    "PHONE_CLASSIFICATION",
+    "AMOUNT_REQUIRED",
+    "STATUS_ENUM",
+    "PRIMARY_KEY"
+  ]
+}

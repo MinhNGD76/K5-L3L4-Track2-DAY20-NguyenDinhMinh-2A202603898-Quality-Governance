@@ -21,7 +21,46 @@ def replay(events, url, out):
 
     Khi bị kẹt, xem docs/PSEUDOCODE.md và Ch7 s75–s82.
     """
-    raise NotImplementedError("TODO S4: replay")
+    from urllib.error import HTTPError, URLError
+
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https") or not parts.netloc:
+        raise ValueError(f"URL Marquez không hợp lệ: {url}")
+    events = read_jsonl(events)
+    for event in events:  # xác thực toàn bộ trước, không gửi nửa chừng
+        validate(event)
+    codes = []
+    for index, event in enumerate(events, 1):
+        request = Request(url, data=canonical(event).encode("utf-8"), method="POST",
+                          headers={"Content-Type": "application/json"})
+        try:
+            with urlopen(request, timeout=30) as response:
+                code = response.status
+        except HTTPError as error:
+            raise RuntimeError(f"Marquez trả HTTP {error.code} cho event {index}") from error
+        except URLError as error:
+            raise RuntimeError(f"Không kết nối được Marquez tại {url}: {error.reason}") from error
+        if code not in (200, 201):
+            raise RuntimeError(f"Mã HTTP không mong đợi {code} cho event {index}")
+        codes.append(code)
+    sent = {}
+    for event in events:
+        sent.setdefault(event["job"]["name"], set()).add(event["run"]["runId"])
+    base = f"{parts.scheme}://{parts.netloc}"
+    jobs_url = f"{base}/api/v1/namespaces/{quote(NAMESPACE, safe='')}/jobs"
+    try:
+        with urlopen(jobs_url, timeout=30) as response:
+            listed = json.loads(response.read().decode("utf-8")).get("jobs", [])
+        jobs = [{"name": job.get("name"), "latest_run_id": (job.get("latestRun") or {}).get("id"),
+                 "matches_events": (job.get("latestRun") or {}).get("id") in sent.get(job.get("name"), set())}
+                for job in sorted(listed, key=lambda item: item.get("name") or "")]
+        jobs_error = None
+    except (HTTPError, URLError, ValueError) as error:
+        jobs, jobs_error = [], str(error)
+    write_json(out, {"url": url, "events": len(events), "codes": codes,
+                     "sent_runs": {job: sorted(ids) for job, ids in sorted(sent.items())},
+                     "jobs": jobs, "jobs_error": jobs_error})
+    return codes
 
 
 if __name__ == "__main__":

@@ -1,0 +1,52 @@
+{
+  "dcc_version": "1.2.12",
+  "fixture_rows": 4,
+  "cases": [
+    {
+      "case": "minor_rename",
+      "candidate": "tests/fixtures/cp3/minor_rename.odcs.yaml",
+      "core": "BLOCK",
+      "core_reason": "BREAKING_REQUIRES_MAJOR",
+      "breaking_exit": 1,
+      "ci_exit": 0,
+      "junit": "dcc_minor_rename.xml",
+      "ci_checks": {
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "case": "major_unapproved",
+      "candidate": "tests/fixtures/cp3/major.odcs.yaml",
+      "core": "BLOCK",
+      "core_reason": "MISSING_CONSUMER_APPROVAL",
+      "breaking_exit": 1,
+      "ci_exit": 0,
+      "junit": "dcc_major_unapproved.xml",
+      "ci_checks": {
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "case": "major_approved",
+      "candidate": "tests/fixtures/cp3/major.odcs.yaml",
+      "core": "PASS",
+      "core_reason": "MIGRATION_VERIFIED",
+      "breaking_exit": 1,
+      "ci_exit": 0,
+      "junit": "dcc_major_approved.xml",
+      "ci_checks": {
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "explanation": "datacontract-cli chỉ thấy hai tệp hợp đồng và dữ liệu: breaking so cấu trúc base với candidate, ci kiểm schema và chất lượng của dữ liệu fixture trên server lab. Nó không biết registry phê duyệt của consumer, không kiểm SHA-256 của candidate và không kiểm migration alias, nên major_unapproved và major_approved cho cùng kết quả DCC vì dùng chung tệp major.odcs.yaml. Cổng core thêm các điều kiện quản trị đó, nên cùng tệp có thể BLOCK (thiếu phê duyệt) hoặc PASS (đủ phê duyệt khớp digest). Với minor_rename, ci của DCC vẫn có thể đạt vì dữ liệu khớp schema mới; còn cổng core chặn vì đổi tên cột là breaking mà version chỉ tăng minor."
+}

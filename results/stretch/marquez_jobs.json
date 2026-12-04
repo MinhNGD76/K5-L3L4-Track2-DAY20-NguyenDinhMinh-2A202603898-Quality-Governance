@@ -1,0 +1,51 @@
+{
+  "url": "http://127.0.0.1:29201/api/v1/lineage",
+  "events": 8,
+  "codes": [
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201
+  ],
+  "sent_runs": {
+    "ingest_orders": [
+      "9b7f7fdf-d7fc-4ad5-8d52-652cb5c1ad15"
+    ],
+    "normalize_orders": [
+      "c840ad71-0d4f-544e-8637-065fbd10fef4"
+    ],
+    "publish_gold": [
+      "6ec17e71-5cc7-5e49-9440-86ef278dc0ab"
+    ],
+    "serve_orders_agent": [
+      "763e91db-d3fc-519b-8144-86dd497712ef"
+    ]
+  },
+  "jobs": [
+    {
+      "name": "ingest_orders",
+      "latest_run_id": "9b7f7fdf-d7fc-4ad5-8d52-652cb5c1ad15",
+      "matches_events": true
+    },
+    {
+      "name": "normalize_orders",
+      "latest_run_id": "c840ad71-0d4f-544e-8637-065fbd10fef4",
+      "matches_events": true
+    },
+    {
+      "name": "publish_gold",
+      "latest_run_id": "6ec17e71-5cc7-5e49-9440-86ef278dc0ab",
+      "matches_events": true
+    },
+    {
+      "name": "serve_orders_agent",
+      "latest_run_id": "763e91db-d3fc-519b-8144-86dd497712ef",
+      "matches_events": true
+    }
+  ],
+  "jobs_error": null
+}
